@@ -1,0 +1,29 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BioQuest علوم هشتم</title>
+<style>
+body{font-family:Tahoma,Arial;background:#f1f6fa;color:#17324d;margin:0;line-height:1.9}header{background:#12344d;color:white;text-align:center;padding:24px}main{max-width:680px;margin:20px auto;padding:12px}.card{background:white;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 3px 14px #1233}button{font:inherit;border:0;border-radius:10px;padding:12px;margin:6px 0;cursor:pointer}.primary{background:#087db5;color:white;width:100%}.option{display:block;width:100%;text-align:right;background:#edf3f7;color:#17324d}.correct{background:#d9f8e9!important}.wrong{background:#ffe3e3!important}.hidden{display:none}.big{text-align:center;font-size:36px;color:#087e8b}.stats{display:flex;justify-content:space-around;text-align:center}.stats b{display:block;font-size:22px;color:#087e8b}
+</style><header><h1>🧬 BioQuest</h1><p>بازی آموزشی علوم پایه هشتم</p></header><main>
+<section class="card" id="welcome"><h2>به ماجراجویی علمی خوش آمدی!</h2><p>به ۱۰ پرسش پاسخ بده. هر پاسخ درست ۱۰ امتیاز دارد.</p><div class="stats"><div><b>۱۰</b>پرسش</div><div><b>۱۰۰</b>امتیاز کامل</div><div><b id="best0">۰</b>بهترین امتیاز</div></div><button class="primary" id="start">شروع بازی</button></section>
+<section class="card hidden" id="game"><div class="stats"><div><b id="num">۱/۱۰</b>پرسش</div><div><b id="score">۰</b>امتیاز</div><div><b id="best1">۰</b>رکورد</div></div><h2 id="question"></h2><div id="answers"></div><p id="feedback"></p><button class="primary hidden" id="next">بعدی</button></section>
+<section class="card hidden" id="result"><h2>نتیجه بازی</h2><div class="big" id="final">۰</div><p id="message"></p><p>پاسخ درست: <b id="right"></b> از ۱۰</p><button class="primary" id="again">بازی دوباره</button></section>
+<section class="card"><h3>🏆 بهترین امتیاز ذخیره‌شده</h3><div class="big" id="saved">۰</div><p>امتیاز روی همین دستگاه و همین مرورگر ذخیره می‌شود.</p></section></main>
+<script>
+const qs=[
+["کدام بخش سلول فعالیت‌های آن را کنترل می‌کند؟",["هسته","غشا","سیتوپلاسم","دیواره"],0],
+["واحد اصلی ساختار بدن جانداران چیست؟",["بافت","اندام","سلول","دستگاه"],2],
+["کدام مورد تغییر شیمیایی است؟",["خرد شدن کاغذ","ذوب یخ","زنگ زدن آهن","تبخیر آب"],2],
+["وظیفه اصلی گلبول قرمز چیست؟",["مبارزه با میکروب","انتقال اکسیژن","انعقاد خون","ساخت هورمون"],1],
+["کدام نیرو اجسام را به سوی زمین می‌کشد؟",["اصطکاک","مغناطیسی","گرانش","الکتریکی"],2],
+["کدام اندام خون را پمپ می‌کند؟",["ریه","مغز","قلب","کلیه"],2],
+["کدام منبع انرژی تجدیدپذیر است؟",["نفت","زغال‌سنگ","گاز طبیعی","خورشید"],3],
+["کدام ذره بار منفی دارد؟",["پروتون","نوترون","الکترون","هسته"],2],
+["گیاهان در زنجیره غذایی چه نقشی دارند؟",["تولیدکننده","مصرف‌کننده","شکارچی","انگل"],0],
+["برای جدا کردن نمک حل‌شده از آب چه روشی مناسب است؟",["صاف کردن","تبخیر آب","آهن‌ربا","الک کردن"],1]
+];
+let i=0,s=0,r=0,done=false;const el=x=>document.getElementById(x),fa=n=>String(n).replace(/[0-9]/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]),best=()=>+(localStorage.getItem("bioquestBest")||0);
+function refresh(){["best0","best1","saved"].forEach(x=>el(x).textContent=fa(best()))}
+function begin(){i=0;s=0;r=0;el("welcome").classList.add("hidden");el("result").classList.add("hidden");el("game").classList.remove("hidden");show()}
+function show(){done=false;el("num").textContent=fa(i+1)+"/۱۰";el("score").textContent=fa(s);el("question").textContent=qs[i][0];el("feedback").textContent="";el("next").classList.add("hidden");el("answers").innerHTML="";qs[i][1].forEach((a,j)=>{let b=document.createElement("button");b.className="option";b.textContent=(j+1)+". "+a;b.onclick=()=>answer(j);el("answers").append(b)})}
+function answer(j){if(done)return;done=true;let c=qs[i][2];[...el("answers").children].forEach((b,k)=>{b.disabled=true;if(k===c)b.classList.add("correct");if(k===j&&j!==c)b.classList.add("wrong")});if(j===c){s+=10;r++;el("feedback").textContent="آفرین! پاسخ درست است. 🌟"}else el("feedback").textContent="پاسخ درست: "+qs[i][1][c];el("score").textContent=fa(s);el("next").textContent=i===9?"دیدن نتیجه":"پرسش بعدی";el("next").classList.remove("hidden")}
+function finish(){if(s>best())localStorage.setItem("bioquestBest",s);el("game").classList.add("hidden");el("result").classList.remove("hidden");el("final").textContent=fa(s);el("right").textContent=fa(r);el("message").textContent=s===100?"عالی بود! دانشمند کوچک! 🏅":s>=60?"آفرین، تلاش خوبی کردی!":"خوب تلاش کردی؛ دوباره امتحان کن!";refresh()}
+el("start").onclick=begin;el("again").onclick=begin;el("next").onclick=()=>{i++;i<10?show():finish()};refresh();
+</script></html>
